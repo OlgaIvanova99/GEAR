@@ -270,7 +270,7 @@ if __name__ == "__main__":
     logging.info("Loading Model and Tokenizer.")
     if "Llama-2" or "Qwen" or "Mistral" in args.model:
         model_kwargs["torch_dtype"] = torch.float16
-        model_kwargs["device_map"] = "auto"
+        model_kwargs["device_map"] = "cpu"
         model_kwargs["token"] = args.hf_token
         model_kwargs["cache_dir"] = "../cache"
 
@@ -376,11 +376,13 @@ if __name__ == "__main__":
             use_auth_token=True,
             token=args.hf_token,
             use_flash_attn=False,
+            trust_remote_code=True,
         )
         model = MistralForCausalLM.from_pretrained(
             args.model,
             config=config,
             **model_kwargs,
+            trust_remote_code=True,
             # compress_config=compress_config,
         )
         tokenizer = AutoTokenizer.from_pretrained(
@@ -390,6 +392,7 @@ if __name__ == "__main__":
             model_max_length=args.model_max_length,
             use_fast=False,
             cache_dir="../cache",
+            trust_remote_code=True,
         )
         tokenizer.add_special_tokens({'pad_token': '[PAD]'})
         pass
@@ -417,7 +420,8 @@ if __name__ == "__main__":
             padding="longest",
             truncation=True,
         )
-        inputs = inputs.to("cuda")
+        # inputs = inputs.to("cuda")
+        print(inputs)
         generate_kwargs = dict(
             return_dict_in_generate=True,
             max_length=args.max_length,
