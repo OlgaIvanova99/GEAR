@@ -16,8 +16,8 @@ class CompressedUnion():
     def __init__(self,compress_kwargs:Optional[Dict[str,Any]] = None):
         self.quantize_bit = compress_kwargs["quantize_bit"]
         self.compress_mode = compress_kwargs["compress_mode"]
-        self.min = compress_kwargs["min"]
-        self.step = compress_kwargs["step"]
+        self.min = None
+        self.step = None
         self.left = compress_kwargs["left"]
         self.rank = compress_kwargs["rank"]
         self.loop = compress_kwargs["loop"]
@@ -59,7 +59,7 @@ class CompressedUnion():
             self.shape = shape
             self.values = values
             self.indices = indices
-            self.pbase = p_base
+            self.p_base = p_base
             self.q_base = q_base
     def decompress(self):
         self.is_compressed = False
