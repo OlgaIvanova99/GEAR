@@ -8,14 +8,14 @@ seed = 2345
 torch.manual_seed(seed)
 torch.cuda.manual_seed_all(seed)
 compress_config = {}
-compress_config["compress_mode"] = "outlier_batch"
+compress_config["compress_mode"] = "gear_batch"
 compress_config["quantize_bit"] = 4
-compress_config["left"] = 0.10
-compress_config["rank"] = 20
+compress_config["left"] = 0.02
+compress_config["rank"] = 0.01 # 0.01
 compress_config["loop"] = 2
 compress_config["stream"] = True
 compress_config["streaming_gap"] = 20
-batch_size = 10
+batch_size = 20
 max_length = 2000
 max_token = 1000
 model = TrueLlamaForCausalLMNew.from_pretrained(
@@ -41,9 +41,6 @@ text_combined = test["text"]
 # print(len(text_combined[0]))
 sentence_group = []
 for i in range(batch_size):
-    # print("result",text_combined[i*max_token:(i+1)*max_token][0])
-    # while True:
-    #     pass
     sentence_group.append(str(text_combined[i*max_token:(i+1)*max_token]))
 
 inputs = tokenizer(
