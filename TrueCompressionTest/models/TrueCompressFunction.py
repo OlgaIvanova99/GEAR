@@ -31,7 +31,7 @@ def transfer_8bit_to_4bit_batchwise(input: torch.Tensor):
     size = int(size/2)
     input[...,0:size] = input[...,0:size] + input[...,size:] * pow(2,4)
     cache = input[...,0:size].clone()
-    del input
+    # del input
     return cache
 
 
@@ -202,16 +202,16 @@ def true_uniform_quantization_compress_batchwise(input: torch.Tensor, quantize_b
     min = min.unsqueeze(1)  # Expand min tensor shape to (bsz, 1)
     step = step.unsqueeze(1)  # Expand step tensor shape to (bsz, 1)
     # print("before min max:",min,max,step)
-    quantized_input = torch.round((input - min) / step)
+    input = torch.round((input - min) / step)
     # print("after min max:",quantized_input.min(),quantized_input.max())
     # print("quantized isnan:",torch.any(torch.isnan(quantized_input)))
-    quantized_input = quantized_input.to(torch.uint8)
+    input = input.to(torch.uint8)
     if quantize_bit == 4:
-        quantized_input = transfer_8bit_to_4bit_batchwise(quantized_input)
+        input = transfer_8bit_to_4bit_batchwise(input)
     # print("isnan:",torch.any(torch.isnan(returning_input)))
     # while(True):
     #     pass
-    return quantized_input,shape,min,step
+    return input,shape,min,step
 
 
 def true_uniform_quantization_decompress_batchwise(input: torch.Tensor, quantize_bit,shape,min,step,dtype):
